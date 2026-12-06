@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { getServerEnv } from "@/lib/env";
 import { sendWhatsAppMessage } from "@/lib/fonnte";
 import { createServiceSupabase } from "@/lib/supabase/server";
@@ -68,8 +68,10 @@ async function remindSubtasks(currentTime: Date): Promise<ReminderResult[] | nul
 }
 
 export async function GET(request: Request): Promise<NextResponse> {
+  await connection();
+  const authHeader = request.headers.get("authorization");
   const env = getServerEnv();
-  if (request.headers.get("authorization") !== `Bearer ${env.CRON_SECRET}`) {
+  if (authHeader !== `Bearer ${env.CRON_SECRET}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const currentTime = now();
