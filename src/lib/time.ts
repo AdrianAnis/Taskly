@@ -76,6 +76,11 @@ const RELATIVE_DAY_LABELS = new Map<number, string>([
   [2, "Lusa"],
 ]);
 
+export function formatJakartaFullDate(date: Date): string {
+  const parts = toJakartaParts(date);
+  return `${LONG_WEEKDAY_NAMES[parts.weekday]}, ${parts.day} ${LONG_MONTH_NAMES[parts.month - 1]} ${parts.year}`;
+}
+
 export function formatJakartaLongDate(date: Date, reference: Date): string {
   const parts = toJakartaParts(date);
   const longDate = `${LONG_WEEKDAY_NAMES[parts.weekday]} ${parts.day} ${LONG_MONTH_NAMES[parts.month - 1]} ${parts.year}`;

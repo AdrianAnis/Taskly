@@ -17,21 +17,36 @@ export function SubtaskSection({ taskId, subtasks }: SubtaskSectionProps): JSX.E
   const [isOpen, setIsOpen] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const doneCount = subtasks.filter((subtask) => subtask.isDone).length;
+  const totalCount = subtasks.length;
+  const progressPercent = totalCount === 0 ? 0 : Math.round((doneCount / totalCount) * 100);
   const panelId = `subtasks-${taskId}`;
-  const label = subtasks.length === 0 ? "Sub tugas" : `Sub tugas ${doneCount}/${subtasks.length}`;
+  const label = totalCount === 0 ? "Sub tugas" : `Sub tugas ${doneCount}/${totalCount}`;
 
   return (
     <div className="flex flex-col gap-1">
-      <button
-        type="button"
-        aria-expanded={isOpen}
-        aria-controls={panelId}
-        onClick={() => setIsOpen((current) => !current)}
-        className="flex min-h-11 w-fit items-center gap-1.5 rounded-lg text-xs font-medium text-ink-muted outline-none transition-colors hover:text-ink focus-visible:ring-[3px] focus-visible:ring-ring"
-      >
-        <ChevronDownIcon className={`size-3.5 transition-transform duration-150 ${isOpen ? "rotate-180" : ""}`} />
-        {label}
-      </button>
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          aria-expanded={isOpen}
+          aria-controls={panelId}
+          onClick={() => setIsOpen((current) => !current)}
+          className="flex min-h-9 w-fit items-center gap-1.5 rounded-lg text-xs font-medium text-ink-muted outline-none transition-colors hover:text-ink focus-visible:ring-[3px] focus-visible:ring-ring"
+        >
+          <ChevronDownIcon className={`size-3.5 transition-transform duration-150 ${isOpen ? "rotate-180" : ""}`} />
+          {label}
+        </button>
+        {totalCount > 0 ? (
+          <div
+            aria-hidden="true"
+            className="hidden h-1.5 w-28 overflow-hidden rounded-full bg-surface-muted sm:block"
+          >
+            <div
+              className="h-full rounded-full bg-accent/70 transition-[width] duration-200"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+        ) : null}
+      </div>
       {isOpen ? (
         <div id={panelId} className="animate-enter flex flex-col gap-1 border-l border-line pl-2">
           {subtasks.length === 0 ? null : (

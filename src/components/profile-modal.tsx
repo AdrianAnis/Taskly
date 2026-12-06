@@ -4,12 +4,13 @@ import { useEffect, useState, type JSX } from "react";
 import { createPortal } from "react-dom";
 import { signOut } from "@/auth/actions";
 import { Button } from "@/components/button";
-import { LogOutIcon, MailIcon, PhoneIcon, XIcon } from "@/components/icons";
+import { ChevronRightIcon, LogOutIcon, MailIcon, PhoneIcon, SettingsIcon, XIcon } from "@/components/icons";
 
 type ProfileModalProps = {
   email: string;
   phone?: string;
   name?: string;
+  variant?: "avatar" | "sidebar" | "sidebar-collapsed";
 };
 
 function formatPhone(rawPhone?: string): string {
@@ -27,13 +28,8 @@ function formatPhone(rawPhone?: string): string {
   return rawPhone;
 }
 
-export function ProfileModal({ email, phone, name }: ProfileModalProps): JSX.Element {
+export function ProfileModal({ email, phone, name, variant = "avatar" }: ProfileModalProps): JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -134,16 +130,46 @@ export function ProfileModal({ email, phone, name }: ProfileModalProps): JSX.Ele
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setIsOpen(true)}
-        className="flex size-8 items-center justify-center rounded-full bg-accent text-xs font-bold text-on-accent transition-all hover:opacity-90 active:scale-95"
-        aria-label="Lihat Profil"
-      >
-        {initial}
-      </button>
+      {variant === "sidebar" ? (
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          className="flex min-h-11 w-full items-center justify-between rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-surface-muted outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+          aria-label="Lihat Profil"
+        >
+          <span className="flex min-w-0 items-center gap-2.5">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-on-accent">
+              {initial}
+            </span>
+            <span className="truncate text-sm font-medium text-ink">{displayName}</span>
+            <ChevronRightIcon className="size-3.5 shrink-0 text-ink-subtle" />
+          </span>
+          <SettingsIcon className="size-4 shrink-0 text-ink-subtle" />
+        </button>
+      ) : variant === "sidebar-collapsed" ? (
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          className="flex min-h-11 w-full items-center justify-center gap-0.5 rounded-xl transition-colors hover:bg-surface-muted outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+          aria-label="Lihat Profil"
+          title={displayName}
+        >
+          <span className="flex size-7 items-center justify-center rounded-full bg-accent text-xs font-bold text-on-accent">
+            {initial}
+          </span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          className="flex size-8 items-center justify-center rounded-full bg-accent text-xs font-bold text-on-accent transition-all hover:opacity-90 active:scale-95 outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+          aria-label="Lihat Profil"
+        >
+          {initial}
+        </button>
+      )}
 
-      {mounted && modalContent ? createPortal(modalContent, document.body) : null}
+      {isOpen ? createPortal(modalContent, document.body) : null}
     </>
   );
 }
