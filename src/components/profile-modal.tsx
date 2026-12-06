@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { signOut } from "@/auth/actions";
 import { Button } from "@/components/button";
 import { ChevronRightIcon, LogOutIcon, MailIcon, PhoneIcon, SettingsIcon, XIcon } from "@/components/icons";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 type ProfileModalProps = {
   email: string;
@@ -103,6 +104,8 @@ export function ProfileModal({ email, phone, name, variant = "avatar" }: Profile
               <p className="truncate text-xs font-medium text-ink">{formattedPhone}</p>
             </div>
           </div>
+
+          <ThemeToggle />
         </div>
 
         <div className="mt-6 flex flex-col gap-2">

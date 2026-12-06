@@ -25,16 +25,20 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#171717",
-  colorScheme: "dark",
   viewportFit: "cover",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{if(localStorage.getItem("taskly-theme")==="light"){document.documentElement.dataset.theme="light";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#fafafa");}}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={inter.variable}>
+    <html lang="id" className={inter.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body>
         <PwaRegistry />
         {children}
