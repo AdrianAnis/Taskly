@@ -3,6 +3,7 @@ import { getServerEnv } from "@/lib/env";
 import { parseWaMessage } from "@/lib/gemini";
 import { handleCommand, NOT_A_TASK_MESSAGE } from "@/lib/wa-commands";
 import { createServiceSupabase } from "@/lib/supabase/server";
+import { URGENCY_LABELS } from "@/tasks/urgency-style";
 import { formatJakartaDateTime, parseJakartaInputValue } from "@/lib/time";
 import { sendWhatsAppMessage } from "@/lib/fonnte";
 
@@ -117,7 +118,7 @@ export async function POST(request: Request) {
     task_id: task.id,
   });
 
-  let replyMsg = `✅ *Tugas ditambahkan*\n\n📌 ${task.title}\n🚨 Urgensi: ${task.urgency}\n`;
+  let replyMsg = `✅ *Tugas ditambahkan*\n\n📌 ${task.title}\n🚨 Prioritas: ${URGENCY_LABELS[task.urgency]}\n`;
   if (deadlineUtc) {
     replyMsg += `⏰ Deadline: ${formatJakartaDateTime(new Date(deadlineUtc))}\n`;
   }

@@ -197,7 +197,7 @@ export function DashboardSidebar({
 
         <div className="border-t border-line pt-4 flex flex-col gap-1">
           {isCollapsed ? null : (
-            <span className="px-3 pb-1 text-xs font-medium text-ink-subtle">Urgensi</span>
+            <span className="px-3 pb-1 text-xs font-medium text-ink-subtle">Prioritas</span>
           )}
           {URGENCY_OPTIONS.map((urgency) => {
             const isSelected = urgencyFilter === urgency;

@@ -1,9 +1,9 @@
 import type { Urgency } from "@/tasks/schema";
 
 export const URGENCY_LABELS: Record<Urgency, string> = {
-  banget: "Banget",
+  banget: "Tinggi",
   sedang: "Sedang",
-  ringan: "Ringan",
+  ringan: "Rendah",
 };
 
 export const URGENCY_BADGE_CLASSES: Record<Urgency, string> = {

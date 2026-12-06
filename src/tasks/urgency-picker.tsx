@@ -11,7 +11,7 @@ type UrgencyPickerProps = {
 export function UrgencyPicker({ idPrefix, defaultValue, isDisabled }: UrgencyPickerProps): JSX.Element {
   return (
     <fieldset className="flex flex-col gap-1.5" disabled={isDisabled}>
-      <legend className="mb-1.5 text-xs font-medium tracking-wide text-ink-subtle">Urgensi</legend>
+      <legend className="mb-1.5 text-xs font-medium tracking-wide text-ink-subtle">Prioritas</legend>
       <div className="grid grid-cols-3 gap-1 rounded-xl border border-line bg-surface-muted p-1">
         {URGENCY_OPTIONS.map((urgency) => (
           <label key={urgency} htmlFor={`${idPrefix}-urgency-${urgency}`} className="relative">

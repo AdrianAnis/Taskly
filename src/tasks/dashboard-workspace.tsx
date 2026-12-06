@@ -195,7 +195,7 @@ export function DashboardWorkspace({
                     onClick={() => setUrgencyFilter(null)}
                     className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-ink transition-colors hover:border-line-strong"
                   >
-                    Urgensi: {URGENCY_LABELS[urgencyFilter]}
+                    Prioritas: {URGENCY_LABELS[urgencyFilter]}
                     <XIcon className="size-3" />
                   </button>
                 )}
