@@ -114,16 +114,6 @@ export function FinanceWorkspace({
             )}
           </button>
         )}
-        mobileAction={
-          <button
-            type="button"
-            onClick={() => setIsModalOpen(true)}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-accent px-3 text-xs font-medium text-on-accent"
-          >
-            <PlusIcon className="size-3.5" />
-            Catat
-          </button>
-        }
       >
           <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-col gap-1">
@@ -153,7 +143,7 @@ export function FinanceWorkspace({
                   <ChevronRightIcon className="size-4" />
                 </button>
               </div>
-              <Button onClick={() => setIsModalOpen(true)} className="hidden shrink-0 whitespace-nowrap sm:inline-flex">
+              <Button onClick={() => setIsModalOpen(true)} className="shrink-0 whitespace-nowrap">
                 <PlusIcon className="size-4" />
                 Catat Transaksi
               </Button>
