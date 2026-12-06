@@ -29,6 +29,8 @@ export function RealtimeTasks(): null {
       .channel("tasks-changes")
       .on("postgres_changes", { event: "*", schema: "public", table: "tasks" }, refresh)
       .on("postgres_changes", { event: "*", schema: "public", table: "subtasks" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "finance_transactions" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "recurring_bills" }, refresh)
       .subscribe((status) => {
         if (status === "SUBSCRIBED") refresh();
       });

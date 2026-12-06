@@ -171,6 +171,35 @@ export function SettingsIcon(props: IconProps): JSX.Element {
   );
 }
 
+export function WalletIcon(props: IconProps): JSX.Element {
+  return (
+    <IconFrame {...props}>
+      <path d="M19 7V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2v-2" />
+      <path d="M19 7h2a1 1 0 011 1v8a1 1 0 01-1 1h-2a2 2 0 01-2-2V9a2 2 0 012-2z" />
+      <circle cx="19" cy="12" r="0.8" fill="currentColor" />
+    </IconFrame>
+  );
+}
+
+export function ChevronLeftIcon(props: IconProps): JSX.Element {
+  return (
+    <IconFrame {...props}>
+      <path d="M15 6l-6 6 6 6" />
+    </IconFrame>
+  );
+}
+
+export function RepeatIcon(props: IconProps): JSX.Element {
+  return (
+    <IconFrame {...props}>
+      <path d="M17 2l4 4-4 4" />
+      <path d="M3 11v-1a4 4 0 014-4h14" />
+      <path d="M7 22l-4-4 4-4" />
+      <path d="M21 13v1a4 4 0 01-4 4H3" />
+    </IconFrame>
+  );
+}
+
 export function XIcon(props: IconProps): JSX.Element {
   return (
     <IconFrame {...props}>

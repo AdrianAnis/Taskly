@@ -9,6 +9,83 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      finance_transactions: {
+        Row: {
+          amount: number
+          category: string
+          created_at: string
+          id: string
+          occurred_on: string
+          recurring_bill_id: string | null
+          title: string
+          type: Database["public"]["Enums"]["finance_type"]
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          category: string
+          created_at?: string
+          id?: string
+          occurred_on: string
+          recurring_bill_id?: string | null
+          title: string
+          type: Database["public"]["Enums"]["finance_type"]
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          category?: string
+          created_at?: string
+          id?: string
+          occurred_on?: string
+          recurring_bill_id?: string | null
+          title?: string
+          type?: Database["public"]["Enums"]["finance_type"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_transactions_recurring_bill_id_fkey"
+            columns: ["recurring_bill_id"]
+            isOneToOne: false
+            referencedRelation: "recurring_bills"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recurring_bills: {
+        Row: {
+          amount: number
+          category: string
+          created_at: string
+          due_day: number
+          id: string
+          is_active: boolean
+          title: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          category: string
+          created_at?: string
+          due_day: number
+          id?: string
+          is_active?: boolean
+          title: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          category?: string
+          created_at?: string
+          due_day?: number
+          id?: string
+          is_active?: boolean
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       subtasks: {
         Row: {
           completed_at: string | null
@@ -156,6 +233,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
+      finance_type: "income" | "expense"
       task_kind: "tugas" | "aktivitas"
       task_source: "web" | "wa"
       task_status: "todo" | "done"
@@ -184,6 +262,7 @@ export type Enums<EnumName extends keyof PublicSchema["Enums"]> =
 export const Constants = {
   public: {
     Enums: {
+      finance_type: ["income", "expense"],
       task_kind: ["tugas", "aktivitas"],
       task_source: ["web", "wa"],
       task_status: ["todo", "done"],

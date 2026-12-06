@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type JSX } from "react";
 import { PlusIcon, SearchIcon, XIcon } from "@/components/icons";
 import { Logo } from "@/components/logo";
@@ -364,6 +365,12 @@ function MobileHeader({
             <span className="text-[11px] tabular-nums text-ink-subtle">{counts.upcoming}</span>
           ) : null}
         </button>
+        <Link
+          href="/finance"
+          className="flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-ink-muted transition-colors hover:text-ink"
+        >
+          Keuangan
+        </Link>
       </div>
     </header>
   );

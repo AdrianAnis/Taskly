@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import type { JSX, ReactNode } from "react";
-import { CalendarIcon, CheckSquareIcon, ChevronsLeftIcon, ClockIcon, PlusIcon } from "@/components/icons";
+import { CalendarIcon, CheckSquareIcon, ChevronsLeftIcon, ClockIcon, PlusIcon, WalletIcon } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { ProfileModal } from "@/components/profile-modal";
 import { URGENCY_OPTIONS, type TaskKind, type Urgency } from "@/tasks/schema";
@@ -143,6 +144,16 @@ export function DashboardSidebar({
             isCollapsed={isCollapsed}
             onClick={() => onSelectKind("aktivitas")}
           />
+          <Link
+            href="/finance"
+            title={isCollapsed ? "Keuangan" : undefined}
+            className={`flex min-h-10 w-full items-center gap-2.5 rounded-xl text-sm font-medium text-ink-muted transition-colors hover:bg-surface-muted/60 hover:text-ink outline-none focus-visible:ring-[3px] focus-visible:ring-ring ${
+              isCollapsed ? "justify-center px-0" : "px-3"
+            }`}
+          >
+            <WalletIcon className="size-4 shrink-0" />
+            {isCollapsed ? null : <span>Keuangan</span>}
+          </Link>
         </div>
 
         <div className="border-t border-line pt-4 flex flex-col gap-1">
