@@ -102,6 +102,22 @@ export function LogOutIcon(props: IconProps): JSX.Element {
   );
 }
 
+export function ChevronDownIcon(props: IconProps): JSX.Element {
+  return (
+    <IconFrame {...props}>
+      <path d="M6 9l6 6 6-6" />
+    </IconFrame>
+  );
+}
+
+export function PlusIcon(props: IconProps): JSX.Element {
+  return (
+    <IconFrame {...props}>
+      <path d="M12 5v14M5 12h14" />
+    </IconFrame>
+  );
+}
+
 export function XIcon(props: IconProps): JSX.Element {
   return (
     <IconFrame {...props}>

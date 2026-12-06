@@ -3,29 +3,17 @@
 import { useOptimistic, useState, useTransition, type JSX } from "react";
 import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
-import { CheckIcon, ClockIcon, PencilIcon, TrashIcon } from "@/components/icons";
+import { ClockIcon, PencilIcon, TrashIcon } from "@/components/icons";
 import type { ActionResult } from "@/lib/action-result";
+import { SubtaskSection } from "@/subtasks/subtask-section";
 import { deleteTask, setTaskStatus } from "@/tasks/actions";
-import type { DeadlineStatus } from "@/tasks/deadline-status";
+import { DEADLINE_PREFIX, DEADLINE_TONE_CLASSES } from "@/tasks/deadline-style";
+import { StatusToggle } from "@/tasks/status-toggle";
 import { TaskEditor } from "@/tasks/task-editor";
 import type { TaskView } from "@/tasks/task-view";
 import { URGENCY_BADGE_CLASSES, URGENCY_DOT_CLASSES, URGENCY_LABELS } from "@/tasks/urgency-style";
 
 type ItemMode = "view" | "edit" | "confirm-delete";
-
-const DEADLINE_TONE_CLASSES: Record<DeadlineStatus, string> = {
-  none: "text-ink-subtle",
-  upcoming: "text-ink-muted",
-  today: "bg-warning-soft text-warning",
-  overdue: "bg-danger-soft text-danger",
-};
-
-const DEADLINE_PREFIX: Record<DeadlineStatus, string | null> = {
-  none: null,
-  upcoming: null,
-  today: "Hari ini ·",
-  overdue: "Lewat ·",
-};
 
 export function TaskItem({ task }: { task: TaskView }): JSX.Element {
   const [mode, setMode] = useState<ItemMode>("view");
@@ -53,6 +41,7 @@ export function TaskItem({ task }: { task: TaskView }): JSX.Element {
       <StatusToggle title={task.title} isDone={isDone} isDisabled={isPending} onToggle={toggleDone} />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 py-2.5">
         <TaskSummary task={task} isDone={isDone} />
+        <SubtaskSection taskId={task.id} subtasks={task.subtasks} />
         {error === null ? null : (
           <p role="alert" className="text-sm text-danger">
             {error}
@@ -69,37 +58,6 @@ export function TaskItem({ task }: { task: TaskView }): JSX.Element {
         <ItemActions title={task.title} isDisabled={isPending} onEdit={() => setMode("edit")} onDelete={() => setMode("confirm-delete")} />
       )}
     </li>
-  );
-}
-
-type StatusToggleProps = {
-  title: string;
-  isDone: boolean;
-  isDisabled: boolean;
-  onToggle: () => void;
-};
-
-function StatusToggle({ title, isDone, isDisabled, onToggle }: StatusToggleProps): JSX.Element {
-  return (
-    <button
-      type="button"
-      role="checkbox"
-      aria-checked={isDone}
-      aria-label={isDone ? `Kembalikan ke aktif: ${title}` : `Tandai selesai: ${title}`}
-      onClick={onToggle}
-      disabled={isDisabled}
-      className="group/toggle flex size-11 shrink-0 items-center justify-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring disabled:cursor-not-allowed"
-    >
-      <span
-        className={`flex size-5 items-center justify-center rounded-full border-[1.5px] transition-all duration-200 ${
-          isDone
-            ? "scale-100 border-accent bg-accent text-on-accent"
-            : "border-line-strong text-transparent group-hover/toggle:border-ink-muted group-hover/toggle:text-ink-muted"
-        }`}
-      >
-        <CheckIcon className="size-3" strokeWidth={2.6} />
-      </span>
-    </button>
   );
 }
 

@@ -17,12 +17,25 @@ type TaskFormProps = {
   idPrefix: string;
   submitLabel: string;
   defaults?: TaskFormDefaults;
+  titleLabel?: string;
+  titlePlaceholder?: string;
+  hiddenFields?: Readonly<Record<string, string>>;
   onSubmit: (formData: FormData) => Promise<ActionResult<null>>;
   onSuccess?: () => void;
   onCancel?: () => void;
 };
 
-export function TaskForm({ idPrefix, submitLabel, defaults, onSubmit, onSuccess, onCancel }: TaskFormProps): JSX.Element {
+export function TaskForm({
+  idPrefix,
+  submitLabel,
+  defaults,
+  titleLabel = "Nama tugas",
+  titlePlaceholder = "Tambah tugas, mis. Laprak basdat",
+  hiddenFields = {},
+  onSubmit,
+  onSuccess,
+  onCancel,
+}: TaskFormProps): JSX.Element {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
@@ -44,12 +57,15 @@ export function TaskForm({ idPrefix, submitLabel, defaults, onSubmit, onSuccess,
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+      {Object.entries(hiddenFields).map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value} />
+      ))}
       <TextField
         id={`${idPrefix}-title`}
         name="title"
-        label="Nama tugas"
+        label={titleLabel}
         isLabelHidden={defaults === undefined}
-        placeholder="Tambah tugas, mis. Laprak basdat"
+        placeholder={titlePlaceholder}
         defaultValue={defaults?.title}
         maxLength={TITLE_MAX_LENGTH}
         required

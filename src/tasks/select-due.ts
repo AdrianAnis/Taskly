@@ -1,13 +1,15 @@
 import { countJakartaDaysBetween, toJakartaInputValue } from "../lib/time";
 import type { Task } from "./schema";
 
-export type DueReminder = {
-  task: Task;
+export type ReminderCandidate = Pick<Task, "status" | "deadline" | "remind_d1_at" | "remind_d0_at">;
+
+export type DueReminder<Item extends ReminderCandidate = Task> = {
+  task: Item;
   type: "H-1" | "H-0";
 };
 
-export function selectDueReminders(tasks: readonly Task[], currentTime: Date): DueReminder[] {
-  const due: DueReminder[] = [];
+export function selectDueReminders<Item extends ReminderCandidate>(tasks: readonly Item[], currentTime: Date): DueReminder<Item>[] {
+  const due: DueReminder<Item>[] = [];
   const currentStr = toJakartaInputValue(currentTime);
   const currentHourMin = currentStr.substring(11, 16);
 

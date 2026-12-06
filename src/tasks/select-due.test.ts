@@ -11,6 +11,7 @@ const createTask = (deadline: string, remind_d1_at: string | null = null, remind
     title: "Test",
     urgency: "sedang",
     status: "todo",
+    kind: "tugas",
     created_at: new Date().toISOString(),
     completed_at: null,
     deadline: parseJakartaInputValue(deadline).toISOString(),

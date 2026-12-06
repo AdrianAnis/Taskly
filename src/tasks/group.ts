@@ -1,4 +1,5 @@
 import { formatJakartaLongDate, toJakartaDateKey } from "@/lib/time";
+import type { Subtask } from "@/subtasks/schema";
 import type { Task } from "@/tasks/schema";
 import { sortTasks } from "@/tasks/sort";
 import { toTaskView, type TaskView } from "@/tasks/task-view";
@@ -12,7 +13,11 @@ export type TaskGroup = {
 
 const NO_DEADLINE_KEY = "no-deadline";
 
-export function groupTasksByDate(tasks: readonly Task[], currentTime: Date): TaskGroup[] {
+export function groupTasksByDate(
+  tasks: readonly Task[],
+  currentTime: Date,
+  subtasksByTask: ReadonlyMap<string, readonly Subtask[]>,
+): TaskGroup[] {
   const todayKey = toJakartaDateKey(currentTime);
   const groups = new Map<string, TaskGroup>();
 
@@ -29,7 +34,7 @@ export function groupTasksByDate(tasks: readonly Task[], currentTime: Date): Tas
       };
       groups.set(key, group);
     }
-    group.tasks.push(toTaskView(task, currentTime));
+    group.tasks.push(toTaskView(task, currentTime, subtasksByTask.get(task.id)));
   }
 
   return [...groups.values()].sort((first, second) => {

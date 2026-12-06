@@ -9,12 +9,63 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      subtasks: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          deadline: string | null
+          id: string
+          remind_d0_at: string | null
+          remind_d1_at: string | null
+          status: Database["public"]["Enums"]["task_status"]
+          task_id: string
+          title: string
+          urgency: Database["public"]["Enums"]["task_urgency"]
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          deadline?: string | null
+          id?: string
+          remind_d0_at?: string | null
+          remind_d1_at?: string | null
+          status?: Database["public"]["Enums"]["task_status"]
+          task_id: string
+          title: string
+          urgency?: Database["public"]["Enums"]["task_urgency"]
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          deadline?: string | null
+          id?: string
+          remind_d0_at?: string | null
+          remind_d1_at?: string | null
+          status?: Database["public"]["Enums"]["task_status"]
+          task_id?: string
+          title?: string
+          urgency?: Database["public"]["Enums"]["task_urgency"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subtasks_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tasks: {
         Row: {
           completed_at: string | null
           created_at: string
           deadline: string | null
           id: string
+          kind: Database["public"]["Enums"]["task_kind"]
           raw_message: string | null
           remind_d0_at: string | null
           remind_d1_at: string | null
@@ -30,6 +81,7 @@ export type Database = {
           created_at?: string
           deadline?: string | null
           id?: string
+          kind?: Database["public"]["Enums"]["task_kind"]
           raw_message?: string | null
           remind_d0_at?: string | null
           remind_d1_at?: string | null
@@ -45,6 +97,7 @@ export type Database = {
           created_at?: string
           deadline?: string | null
           id?: string
+          kind?: Database["public"]["Enums"]["task_kind"]
           raw_message?: string | null
           remind_d0_at?: string | null
           remind_d1_at?: string | null
@@ -103,6 +156,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
+      task_kind: "tugas" | "aktivitas"
       task_source: "web" | "wa"
       task_status: "todo" | "done"
       task_urgency: "banget" | "sedang" | "ringan"
@@ -130,6 +184,7 @@ export type Enums<EnumName extends keyof PublicSchema["Enums"]> =
 export const Constants = {
   public: {
     Enums: {
+      task_kind: ["tugas", "aktivitas"],
       task_source: ["web", "wa"],
       task_status: ["todo", "done"],
       task_urgency: ["banget", "sedang", "ringan"],

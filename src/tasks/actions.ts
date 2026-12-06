@@ -25,6 +25,7 @@ function parseTaskForm(formData: FormData) {
     title: readField(formData, "title"),
     urgency: readField(formData, "urgency"),
     deadline: readField(formData, "deadline"),
+    kind: readField(formData, "kind"),
   });
 }
 
@@ -50,7 +51,7 @@ export async function updateTask(id: string, formData: FormData): Promise<Action
   if (session === null) return fail(SESSION_EXPIRED);
   const { data, error } = await session.supabase
     .from("tasks")
-    .update(input.data)
+    .update({ title: input.data.title, urgency: input.data.urgency, deadline: input.data.deadline })
     .eq("id", taskId.data)
     .select("id");
   if (error) return fail(SAVE_FAILED);

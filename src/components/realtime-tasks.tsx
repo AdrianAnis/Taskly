@@ -28,6 +28,7 @@ export function RealtimeTasks(): null {
     const channel = supabase
       .channel("tasks-changes")
       .on("postgres_changes", { event: "*", schema: "public", table: "tasks" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "subtasks" }, refresh)
       .subscribe((status) => {
         if (status === "SUBSCRIBED") refresh();
       });
