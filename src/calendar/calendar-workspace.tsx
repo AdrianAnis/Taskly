@@ -72,6 +72,8 @@ const KIND_STYLE: Record<CalendarEventKind, { label: string; dot: string; pill: 
 
 const ALL_KINDS: readonly CalendarEventKind[] = ["tugas", "aktivitas", "subtask", "bill"];
 
+type CalendarKindFilter = "all" | CalendarEventKind;
+
 export function CalendarWorkspace({
   todayDateKey,
   initialMonthKey,
@@ -82,7 +84,7 @@ export function CalendarWorkspace({
 }: CalendarWorkspaceProps): JSX.Element {
   const [monthKey, setMonthKey] = useState(initialMonthKey);
   const [selectedDateKey, setSelectedDateKey] = useState(todayDateKey);
-  const [visibleKinds, setVisibleKinds] = useState<ReadonlySet<CalendarEventKind>>(() => new Set(ALL_KINDS));
+  const [kindFilter, setKindFilter] = useState<CalendarKindFilter>("all");
 
   const paidSet = useMemo(() => new Set(paidBillMonths), [paidBillMonths]);
   const cells = useMemo(() => buildMonthGrid(monthKey), [monthKey]);
@@ -91,7 +93,7 @@ export function CalendarWorkspace({
     const map = new Map<string, CalendarEvent[]>();
 
     function push(event: CalendarEvent): void {
-      if (!visibleKinds.has(event.kind)) return;
+      if (kindFilter !== "all" && event.kind !== kindFilter) return;
       const list = map.get(event.dateKey);
       if (list === undefined) map.set(event.dateKey, [event]);
       else list.push(event);
@@ -99,7 +101,7 @@ export function CalendarWorkspace({
 
     for (const event of events) push(event);
 
-    if (visibleKinds.has("bill")) {
+    if (kindFilter === "all" || kindFilter === "bill") {
       const monthsInGrid = new Set(cells.map((cell) => cell.dateKey.slice(0, 7)));
       for (const gridMonth of monthsInGrid) {
         for (const bill of bills) {
@@ -120,18 +122,9 @@ export function CalendarWorkspace({
     }
 
     return map;
-  }, [events, bills, cells, visibleKinds, paidSet]);
+  }, [events, bills, cells, kindFilter, paidSet]);
 
   const selectedEvents = eventsByDate.get(selectedDateKey) ?? [];
-
-  function toggleKind(kind: CalendarEventKind): void {
-    setVisibleKinds((current) => {
-      const next = new Set(current);
-      if (next.has(kind)) next.delete(kind);
-      else next.add(kind);
-      return next;
-    });
-  }
 
   function jumpToToday(): void {
     setMonthKey(initialMonthKey);
@@ -146,14 +139,32 @@ export function CalendarWorkspace({
           <p className="text-xs text-ink-muted sm:text-sm">Jadwal deadline tugas, aktivitas, sub tugas, dan tagihan bulanan</p>
         </div>
 
-        <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
-          <button
-            type="button"
-            onClick={jumpToToday}
-            className="min-h-10 shrink-0 whitespace-nowrap rounded-xl border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:border-line-strong hover:bg-surface-muted sm:px-3.5"
-          >
-            Hari Ini
-          </button>
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+          <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
+            <label htmlFor="calendar-kind-filter" className="sr-only">
+              Filter jenis agenda
+            </label>
+            <select
+              id="calendar-kind-filter"
+              value={kindFilter}
+              onChange={(event) => setKindFilter(event.target.value as CalendarKindFilter)}
+              className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-xs font-medium text-ink outline-none transition-colors hover:border-line-strong focus:border-line-strong focus:ring-[3px] focus:ring-ring sm:w-40 sm:flex-initial"
+            >
+              <option value="all">Semua Jenis</option>
+              {ALL_KINDS.map((kind) => (
+                <option key={kind} value={kind}>
+                  {KIND_STYLE[kind].label}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={jumpToToday}
+              className="min-h-10 shrink-0 whitespace-nowrap rounded-xl border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:border-line-strong hover:bg-surface-muted sm:px-3.5"
+            >
+              Hari Ini
+            </button>
+          </div>
           <div className="flex min-w-0 flex-1 items-center justify-between gap-1 rounded-xl border border-line bg-surface p-1 sm:flex-initial">
             <button
               type="button"
@@ -177,29 +188,6 @@ export function CalendarWorkspace({
           </div>
         </div>
       </header>
-
-      <div className="flex flex-wrap items-center gap-2">
-        {ALL_KINDS.map((kind) => {
-          const isSelected = visibleKinds.has(kind);
-          const style = KIND_STYLE[kind];
-          return (
-            <button
-              key={kind}
-              type="button"
-              aria-pressed={isSelected}
-              onClick={() => toggleKind(kind)}
-              className={`inline-flex min-h-9 items-center gap-2 rounded-xl border px-3 text-xs font-medium transition-colors ${
-                isSelected
-                  ? "border-line-strong bg-surface-muted text-ink"
-                  : "border-line bg-surface text-ink-subtle opacity-60 hover:opacity-100"
-              }`}
-            >
-              <span aria-hidden="true" className={`size-2 rounded-full ${style.dot}`} />
-              {style.label}
-            </button>
-          );
-        })}
-      </div>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
         <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
