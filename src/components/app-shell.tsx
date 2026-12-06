@@ -127,7 +127,7 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="flex w-full flex-1 flex-col gap-6 px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 lg:px-10 lg:pb-10 lg:pt-8">
+        <main className="flex w-full flex-1 flex-col gap-4 px-4 pb-[calc(5.25rem+env(safe-area-inset-bottom))] pt-4 sm:gap-6 sm:px-6 sm:pt-5 lg:px-10 lg:pb-10 lg:pt-8">
           {children}
         </main>
       </div>

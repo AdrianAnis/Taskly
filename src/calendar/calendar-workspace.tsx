@@ -140,37 +140,37 @@ export function CalendarWorkspace({
 
   return (
     <AppShell activeRoute="calendar" user={user}>
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-[26px]">Kalender</h1>
-          <p className="text-sm text-ink-muted">Jadwal deadline tugas, aktivitas, sub tugas, dan tagihan bulanan</p>
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <div className="flex flex-col gap-0.5 sm:gap-1">
+          <h1 className="text-xl font-semibold tracking-tight text-ink sm:text-[26px]">Kalender</h1>
+          <p className="text-xs text-ink-muted sm:text-sm">Jadwal deadline tugas, aktivitas, sub tugas, dan tagihan bulanan</p>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
           <button
             type="button"
             onClick={jumpToToday}
-            className="min-h-10 shrink-0 whitespace-nowrap rounded-xl border border-line bg-surface px-3.5 text-xs font-medium text-ink transition-colors hover:border-line-strong hover:bg-surface-muted"
+            className="min-h-10 shrink-0 whitespace-nowrap rounded-xl border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:border-line-strong hover:bg-surface-muted sm:px-3.5"
           >
             Hari Ini
           </button>
-          <div className="flex items-center gap-1 rounded-xl border border-line bg-surface p-1">
+          <div className="flex min-w-0 flex-1 items-center justify-between gap-1 rounded-xl border border-line bg-surface p-1 sm:flex-initial">
             <button
               type="button"
               onClick={() => setMonthKey((current) => shiftMonthKey(current, -1))}
               aria-label="Bulan sebelumnya"
-              className="flex size-9 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+              className="flex size-9 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
             >
               <ChevronLeftIcon className="size-4" />
             </button>
-            <span className="min-w-36 px-2 text-center text-sm font-medium text-ink">
+            <span className="truncate whitespace-nowrap px-1.5 text-center text-sm font-medium text-ink sm:min-w-36 sm:px-2">
               {formatMonthLabel(monthKey)}
             </span>
             <button
               type="button"
               onClick={() => setMonthKey((current) => shiftMonthKey(current, 1))}
               aria-label="Bulan berikutnya"
-              className="flex size-9 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+              className="flex size-9 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
             >
               <ChevronRightIcon className="size-4" />
             </button>
@@ -221,7 +221,7 @@ export function CalendarWorkspace({
                   key={cell.dateKey}
                   type="button"
                   onClick={() => setSelectedDateKey(cell.dateKey)}
-                  className={`flex min-h-20 flex-col items-stretch gap-1 p-1.5 text-left transition-colors sm:min-h-28 sm:p-2 ${
+                  className={`flex min-h-14 flex-col items-stretch gap-1 p-1.5 text-left transition-colors sm:min-h-28 sm:p-2 ${
                     isSelected ? "bg-surface-muted/80" : "hover:bg-surface-muted/35"
                   } ${cell.isCurrentMonth ? "" : "opacity-40"}`}
                 >
@@ -279,7 +279,7 @@ export function CalendarWorkspace({
           </div>
         </section>
 
-        <aside className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 shadow-card xl:sticky xl:top-6">
+        <aside className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5 xl:sticky xl:top-6">
           <div className="flex items-center justify-between gap-2 border-b border-line pb-3">
             <div>
               <h2 className="text-sm font-semibold text-ink">{formatOccurredDate(selectedDateKey)}</h2>

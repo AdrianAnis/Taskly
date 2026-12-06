@@ -115,43 +115,45 @@ export function FinanceWorkspace({
           </button>
         )}
       >
-          <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-col gap-1">
-              <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-[26px]">Keuangan</h1>
-              <p className="text-sm text-ink-muted">Ringkasan pemasukan, pengeluaran, dan tagihan rutin bulanan</p>
+          <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <div className="flex flex-col gap-0.5 sm:gap-1">
+              <h1 className="text-xl font-semibold tracking-tight text-ink sm:text-[26px]">Keuangan</h1>
+              <p className="text-xs text-ink-muted sm:text-sm">Ringkasan pemasukan, pengeluaran, dan tagihan rutin bulanan</p>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2.5">
-              <div className="flex items-center gap-1 rounded-xl border border-line bg-surface p-1">
+            <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:gap-2.5">
+              <div className="flex min-w-0 flex-1 items-center justify-between gap-1 rounded-xl border border-line bg-surface p-1 sm:flex-initial">
                 <button
                   type="button"
                   onClick={() => setMonthKey((current) => shiftMonthKey(current, -1))}
                   aria-label="Bulan sebelumnya"
-                  className="flex size-9 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+                  className="flex size-9 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
                 >
                   <ChevronLeftIcon className="size-4" />
                 </button>
-                <span className="min-w-32 whitespace-nowrap px-2 text-center text-sm font-medium text-ink">
+                <span className="truncate whitespace-nowrap px-1.5 text-center text-sm font-medium text-ink sm:min-w-32 sm:px-2">
                   {formatMonthLabel(monthKey)}
                 </span>
                 <button
                   type="button"
                   onClick={() => setMonthKey((current) => shiftMonthKey(current, 1))}
                   aria-label="Bulan berikutnya"
-                  className="flex size-9 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+                  className="flex size-9 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
                 >
                   <ChevronRightIcon className="size-4" />
                 </button>
               </div>
-              <Button onClick={() => setIsModalOpen(true)} className="shrink-0 whitespace-nowrap">
+              <Button onClick={() => setIsModalOpen(true)} className="shrink-0 whitespace-nowrap px-3 sm:px-4">
                 <PlusIcon className="size-4" />
-                Catat Transaksi
+                <span className="sm:hidden">Catat</span>
+                <span className="hidden sm:inline">Catat Transaksi</span>
               </Button>
             </div>
           </header>
 
-          <section className="grid gap-4 sm:grid-cols-3">
+          <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
             <SummaryCard
+              className="col-span-2 sm:col-span-1"
               label="Saldo Bulan Ini"
               value={formatRupiah(summary.balance)}
               tone={summary.balance < 0 ? "text-danger" : "text-ink"}
@@ -162,33 +164,33 @@ export function FinanceWorkspace({
               }
             />
             <SummaryCard
-              label="Total Pemasukan"
+              label="Pemasukan"
               value={formatRupiah(summary.totalIncome)}
               tone="text-success"
               sublabel={`${monthlyTransactions.filter((tx) => tx.type === "income").length} transaksi masuk`}
             />
             <SummaryCard
-              label="Total Pengeluaran"
+              label="Pengeluaran"
               value={formatRupiah(summary.totalExpense)}
               tone="text-danger"
               sublabel={`${monthlyTransactions.filter((tx) => tx.type === "expense").length} transaksi keluar`}
             />
           </section>
 
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          <div className="grid gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
             <CategoryChart items={breakdown} totalExpense={summary.totalExpense} />
             <RecurringBillsPanel bills={bills} paidBillIds={paidBillIds} monthKey={monthKey} />
           </div>
 
-          <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5 shadow-card">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-2">
                 <h2 className="text-sm font-semibold text-ink">Riwayat Transaksi</h2>
                 <span className="rounded-full bg-surface-muted px-2 py-0.5 text-xs tabular-nums text-ink-subtle">
                   {visibleTransactions.length}
                 </span>
               </div>
-              <div className="flex items-center gap-1 rounded-xl border border-line bg-surface-muted p-1">
+              <div className="grid w-full grid-cols-3 gap-1 rounded-xl border border-line bg-surface-muted p-1 sm:flex sm:w-auto sm:items-center">
                 {(
                   [
                     { key: "all", label: "Semua" },
@@ -200,7 +202,7 @@ export function FinanceWorkspace({
                     key={tab.key}
                     type="button"
                     onClick={() => setTypeFilter(tab.key)}
-                    className={`min-h-8 rounded-lg px-3 text-xs font-medium transition-colors ${
+                    className={`min-h-8 rounded-lg px-2 text-xs font-medium transition-colors sm:px-3 ${
                       typeFilter === tab.key ? "bg-surface text-ink shadow-card" : "text-ink-muted hover:text-ink"
                     }`}
                   >
@@ -234,14 +236,15 @@ type SummaryCardProps = {
   value: string;
   tone: string;
   sublabel: string;
+  className?: string;
 };
 
-function SummaryCard({ label, value, tone, sublabel }: SummaryCardProps): JSX.Element {
+function SummaryCard({ label, value, tone, sublabel, className = "" }: SummaryCardProps): JSX.Element {
   return (
-    <div className="flex flex-col gap-1.5 rounded-2xl border border-line bg-surface p-5 shadow-card">
+    <div className={`flex flex-col gap-1 rounded-2xl border border-line bg-surface p-3.5 shadow-card sm:gap-1.5 sm:p-5 ${className}`}>
       <span className="text-xs font-medium text-ink-muted">{label}</span>
-      <span className={`text-2xl font-semibold tracking-tight tabular-nums ${tone}`}>{value}</span>
-      <span className="text-xs text-ink-subtle">{sublabel}</span>
+      <span className={`truncate text-lg font-semibold tracking-tight tabular-nums sm:text-2xl ${tone}`}>{value}</span>
+      <span className="text-[11px] text-ink-subtle sm:text-xs">{sublabel}</span>
     </div>
   );
 }

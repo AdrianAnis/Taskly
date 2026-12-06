@@ -36,7 +36,7 @@ export function CategoryChart({ items, totalExpense }: CategoryChartProps): JSX.
 
   if (items.length === 0 || totalExpense === 0) {
     return (
-      <section className="flex flex-col justify-between rounded-2xl border border-line bg-surface p-5 shadow-card">
+      <section className="flex flex-col justify-between rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-sm font-semibold text-ink">Pengeluaran per Kategori</h2>
         </div>
@@ -51,7 +51,7 @@ export function CategoryChart({ items, totalExpense }: CategoryChartProps): JSX.
   const segments = buildDonutSegments(items, totalExpense);
 
   return (
-    <section className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5 shadow-card">
+    <section className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-ink">Pengeluaran per Kategori</h2>
         <span className="text-xs text-ink-subtle">{items.length} kategori</span>

@@ -53,7 +53,7 @@ export function RecurringBillsPanel({ bills, paidBillIds, monthKey }: RecurringB
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 shadow-card">
+    <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-col gap-0.5">
           <div className="flex items-center gap-2">

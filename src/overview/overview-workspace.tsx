@@ -52,13 +52,13 @@ export function OverviewWorkspace({
   return (
     <AppShell activeRoute="overview" user={user}>
       <header className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-[26px]">
+        <div className="flex flex-col gap-0.5 sm:gap-1">
+          <h1 className="text-xl font-semibold tracking-tight text-ink sm:text-[26px]">
             Halo, {user.name}
           </h1>
-          <p className="text-sm text-ink-muted">{todayLabel} · Ringkasan tugas & keuanganmu</p>
+          <p className="text-xs text-ink-muted sm:text-sm">{todayLabel} · Ringkasan tugas & keuanganmu</p>
         </div>
-        <div className="flex items-center gap-2 pt-2 sm:pt-0">
+        <div className="hidden items-center gap-2 sm:flex">
           <Link
             href="/calendar"
             className="inline-flex min-h-9 items-center rounded-xl border border-line bg-surface px-3.5 text-xs font-medium text-ink transition-colors hover:border-line-strong hover:bg-surface-muted"
@@ -74,7 +74,7 @@ export function OverviewWorkspace({
         </div>
       </header>
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <MetricCard
           label="Deadline Hari Ini"
           value={String(stats.dueTodayCount)}
@@ -113,8 +113,8 @@ export function OverviewWorkspace({
         />
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 shadow-card">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+        <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-ink">Fokus & Deadline Terdekat</h2>
             <Link href="/" className="text-xs font-medium text-ink-muted transition-colors hover:text-ink">
@@ -167,8 +167,8 @@ export function OverviewWorkspace({
           )}
         </section>
 
-        <div className="flex flex-col gap-6">
-          <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 shadow-card">
+        <div className="flex flex-col gap-4 sm:gap-6">
+          <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <RepeatIcon className="size-4 text-ink-muted" />
@@ -193,7 +193,7 @@ export function OverviewWorkspace({
             )}
           </section>
 
-          <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 shadow-card">
+          <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-ink">Pengeluaran Terbesar ({monthLabel})</h2>
               <Link href="/finance" className="text-xs font-medium text-ink-muted transition-colors hover:text-ink">
@@ -247,11 +247,11 @@ function MetricCard({ label, value, tone, sublabel, href }: MetricCardProps): JS
   return (
     <Link
       href={href}
-      className="flex flex-col gap-1.5 rounded-2xl border border-line bg-surface p-5 shadow-card transition-colors hover:border-line-strong"
+      className="flex flex-col gap-1 rounded-2xl border border-line bg-surface p-3.5 shadow-card transition-colors hover:border-line-strong sm:gap-1.5 sm:p-5"
     >
-      <span className="text-xs font-medium text-ink-muted">{label}</span>
-      <span className={`text-2xl font-semibold tracking-tight tabular-nums ${tone}`}>{value}</span>
-      <span className="text-xs text-ink-subtle">{sublabel}</span>
+      <span className="truncate text-xs font-medium text-ink-muted">{label}</span>
+      <span className={`truncate text-lg font-semibold tracking-tight tabular-nums sm:text-2xl ${tone}`}>{value}</span>
+      <span className="line-clamp-2 text-[11px] text-ink-subtle sm:text-xs">{sublabel}</span>
     </Link>
   );
 }
