@@ -8,6 +8,7 @@ import { listTasks } from "@/tasks/queries";
 import { groupTasksByDate } from "@/tasks/group";
 import { DEFAULT_KIND, taskKindSchema, type TaskKind } from "@/tasks/schema";
 import { sortTasks } from "@/tasks/sort";
+import { ClearCompletedButton } from "@/tasks/clear-completed-button";
 import { TaskForm } from "@/tasks/task-form";
 import { PwaInstallPrompt } from "@/components/pwa-install-prompt";
 import { TaskList } from "@/tasks/task-list";
@@ -85,7 +86,8 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const completedTasks = sortTasks(doneList).map((task) => toTaskView(task, currentTime, subtasksByTask.get(task.id)));
 
   return (
-    <div className="flex flex-col gap-8 sm:gap-10">
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[360px_minmax(0,1fr)] lg:items-start lg:gap-10">
+      <div className="flex flex-col gap-6 lg:sticky lg:top-24">
       <PwaInstallPrompt />
       <KindTabs activeKind={kind} />
       <section>
@@ -102,7 +104,9 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
           />
         </div>
       </section>
+      </div>
 
+      <div className="flex min-w-0 flex-col gap-8 sm:gap-10">
       <section className="flex flex-col gap-6">
         <SectionHeading title={copy.activeHeading} count={todoList.length} />
         {activeGroups.length === 0 ? (
@@ -122,10 +126,14 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
 
       {completedTasks.length > 0 ? (
         <section className="flex flex-col gap-3">
-          <SectionHeading title="Selesai" count={completedTasks.length} />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <SectionHeading title="Selesai" count={completedTasks.length} />
+            <ClearCompletedButton kind={kind} count={completedTasks.length} noun={copy.tabLabel.toLowerCase()} />
+          </div>
           <TaskList tasks={completedTasks} emptyMessage={copy.emptyDone} />
         </section>
       ) : null}
+      </div>
     </div>
   );
 }

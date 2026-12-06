@@ -5,7 +5,7 @@ import type { ZodError } from "zod";
 import { getSession } from "@/auth/session";
 import { fail, succeed, type ActionResult } from "@/lib/action-result";
 import { now } from "@/lib/time";
-import { taskIdSchema, taskInputSchema, taskStatusSchema } from "@/tasks/schema";
+import { taskIdSchema, taskInputSchema, taskKindSchema, taskStatusSchema } from "@/tasks/schema";
 
 const SESSION_EXPIRED = "Sesi berakhir. Silakan masuk lagi.";
 const SAVE_FAILED = "Tugas gagal disimpan. Coba lagi sebentar.";
@@ -90,6 +90,21 @@ export async function deleteTask(id: string): Promise<ActionResult<null>> {
     .select("id");
   if (error) return fail("Tugas gagal dihapus. Coba lagi sebentar.");
   if (data.length === 0) return fail(NOT_FOUND);
+  revalidatePath("/");
+  return succeed(null);
+}
+
+export async function deleteCompletedTasks(kind: string): Promise<ActionResult<null>> {
+  const parsedKind = taskKindSchema.safeParse(kind);
+  if (!parsedKind.success) return fail("Jenis daftar tidak dikenali.");
+  const session = await getSession();
+  if (session === null) return fail(SESSION_EXPIRED);
+  const { error } = await session.supabase
+    .from("tasks")
+    .delete()
+    .eq("status", "done")
+    .eq("kind", parsedKind.data);
+  if (error) return fail("Riwayat gagal dihapus. Coba lagi sebentar.");
   revalidatePath("/");
   return succeed(null);
 }

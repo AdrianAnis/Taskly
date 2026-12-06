@@ -18,8 +18,8 @@ export default async function AppLayout({ children }: { children: ReactNode }): 
   return (
     <div className="flex min-h-dvh flex-col">
       <RealtimeTasks />
-      <header className="sticky top-0 z-10 border-b border-line bg-canvas/80 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-xl sm:px-6">
-        <div className="mx-auto flex max-w-2xl items-center justify-between">
+      <header className="sticky top-0 z-10 border-b border-line bg-canvas/80 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-xl sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-6xl items-center justify-between">
           <div className="flex items-center gap-2.5">
             <Logo className="size-8" />
             <h1 className="text-[15px] font-semibold tracking-tight text-ink">Taskly</h1>
@@ -27,7 +27,7 @@ export default async function AppLayout({ children }: { children: ReactNode }): 
           <ProfileModal email={user.email ?? ""} phone={phone} name={name} />
         </div>
       </header>
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 sm:pt-10">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 sm:pt-8 lg:px-8 lg:pt-10">{children}</main>
     </div>
   );
 }

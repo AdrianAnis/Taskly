@@ -56,7 +56,7 @@ export function TaskForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+    <form onSubmit={handleSubmit} className="@container flex flex-col gap-4" noValidate>
       {Object.entries(hiddenFields).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
@@ -72,7 +72,7 @@ export function TaskForm({
         autoComplete="off"
         disabled={isPending}
       />
-      <div className="grid gap-4 sm:grid-cols-[1fr_1fr]">
+      <div className="grid gap-4 @md:grid-cols-2">
         <UrgencyPicker idPrefix={idPrefix} defaultValue={defaults?.urgency ?? DEFAULT_URGENCY} isDisabled={isPending} />
         <TextField
           id={`${idPrefix}-deadline`}
