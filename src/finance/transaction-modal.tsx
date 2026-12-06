@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { Button } from "@/components/button";
 import { XIcon } from "@/components/icons";
 import { TextField } from "@/components/input";
+import { Select } from "@/components/select";
 import { createTransaction } from "@/finance/actions";
 import { AmountInput } from "@/finance/amount-input";
 import {
@@ -130,20 +131,20 @@ export function TransactionModal({ isOpen, defaultDate, onClose }: TransactionMo
             <label htmlFor="tx-category" className="text-xs font-medium tracking-wide text-ink-subtle">
               Kategori
             </label>
-            <select
+            <Select
               key={type}
               id="tx-category"
               name="category"
               defaultValue={categories[0].key}
               disabled={isPending}
-              className="h-11 w-full rounded-xl border border-line bg-surface-muted px-3 text-sm text-ink outline-none focus:border-line-strong focus:ring-[3px] focus:ring-ring"
+              className="h-11"
             >
               {categories.map((category) => (
                 <option key={category.key} value={category.key}>
                   {category.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           {error === null ? null : (
             <p role="alert" className="text-xs text-danger">

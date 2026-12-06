@@ -6,6 +6,7 @@ import { buildMonthGrid, clampDueDayToMonth, WEEKDAY_HEADERS } from "@/calendar/
 import { AppShell } from "@/components/app-shell";
 import { Badge } from "@/components/badge";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
+import { Select } from "@/components/select";
 import { formatRupiah, type RecurringBill } from "@/finance/schema";
 import { formatMonthLabel, formatOccurredDate, shiftMonthKey } from "@/finance/summary";
 import type { UserProfile } from "@/tasks/dashboard-sidebar";
@@ -144,11 +145,12 @@ export function CalendarWorkspace({
             <label htmlFor="calendar-kind-filter" className="sr-only">
               Filter jenis agenda
             </label>
-            <select
+            <Select
               id="calendar-kind-filter"
               value={kindFilter}
               onChange={(event) => setKindFilter(event.target.value as CalendarKindFilter)}
-              className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-xs font-medium text-ink outline-none transition-colors hover:border-line-strong focus:border-line-strong focus:ring-[3px] focus:ring-ring sm:w-40 sm:flex-initial"
+              wrapperClassName="min-w-0 flex-1 sm:w-40 sm:flex-initial"
+              className="h-10 bg-surface text-xs font-medium"
             >
               <option value="all">Semua Jenis</option>
               {ALL_KINDS.map((kind) => (
@@ -156,7 +158,7 @@ export function CalendarWorkspace({
                   {KIND_STYLE[kind].label}
                 </option>
               ))}
-            </select>
+            </Select>
             <button
               type="button"
               onClick={jumpToToday}

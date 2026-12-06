@@ -5,6 +5,7 @@ import { useState, useTransition, type FormEvent, type JSX } from "react";
 import { Button } from "@/components/button";
 import { CheckIcon, PlusIcon, RepeatIcon, TrashIcon } from "@/components/icons";
 import { TextField } from "@/components/input";
+import { Select } from "@/components/select";
 import {
   createRecurringBill,
   deleteRecurringBill,
@@ -87,19 +88,19 @@ export function RecurringBillsPanel({ bills, paidBillIds, monthKey }: RecurringB
               <label htmlFor="bill-category" className="text-xs font-medium tracking-wide text-ink-subtle">
                 Kategori
               </label>
-              <select
+              <Select
                 id="bill-category"
                 name="category"
                 defaultValue="langganan"
                 disabled={isPending}
-                className="h-11 w-full rounded-xl border border-line bg-surface-muted px-3 text-sm text-ink outline-none focus:border-line-strong focus:ring-[3px] focus:ring-ring"
+                className="h-11"
               >
                 {EXPENSE_CATEGORIES.map((category) => (
                   <option key={category.key} value={category.key}>
                     {category.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <TextField
               id="bill-due-day"
