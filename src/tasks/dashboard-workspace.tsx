@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type JSX } from "react";
 import { PlusIcon, SearchIcon, XIcon } from "@/components/icons";
 import { Logo } from "@/components/logo";
+import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { ProfileModal } from "@/components/profile-modal";
 import { PwaInstallPrompt } from "@/components/pwa-install-prompt";
 import { ClearCompletedButton } from "@/tasks/clear-completed-button";
@@ -13,7 +14,7 @@ import {
   type SidebarCounts,
   type UserProfile,
 } from "@/tasks/dashboard-sidebar";
-import { DEFAULT_KIND, taskKindSchema, type TaskKind, type Urgency } from "@/tasks/schema";
+import { type TaskKind, type Urgency } from "@/tasks/schema";
 import { TaskList } from "@/tasks/task-list";
 import { TaskModal } from "@/tasks/task-modal";
 import { NO_DEADLINE_KEY, type TaskView } from "@/tasks/task-view";
@@ -171,16 +172,14 @@ export function DashboardWorkspace({
 
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileHeader
-          activeKind={activeKind}
           dateFilter={dateFilter}
           counts={counts}
           user={user}
-          onSelectKind={selectKind}
           onSelectDateFilter={setDateFilter}
           onOpenAddModal={() => setIsAddModalOpen(true)}
         />
 
-        <main className="flex w-full flex-1 flex-col gap-6 px-4 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 lg:px-10 lg:pt-8">
+        <main className="flex w-full flex-1 flex-col gap-6 px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 lg:px-10 lg:pb-10 lg:pt-8">
           <PwaInstallPrompt />
 
           <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -235,7 +234,7 @@ export function DashboardWorkspace({
             </div>
           </header>
 
-          <section className="flex flex-col gap-6">
+          <section className={`flex flex-col gap-6 ${activeGroups.length === 0 ? "flex-1" : ""}`}>
             {activeGroups.length === 0 ? (
               <TaskList
                 tasks={[]}
@@ -280,37 +279,34 @@ export function DashboardWorkspace({
         </main>
       </div>
 
+      <MobileBottomNav activeRoute={activeKind} onSelectKind={selectKind} />
       <TaskModal isOpen={isAddModalOpen} kind={activeKind} onClose={() => setIsAddModalOpen(false)} />
     </div>
   );
 }
 
 type MobileHeaderProps = {
-  activeKind: TaskKind;
   dateFilter: DateFilter;
   counts: SidebarCounts;
   user: UserProfile;
-  onSelectKind: (kind: TaskKind) => void;
   onSelectDateFilter: (filter: DateFilter) => void;
   onOpenAddModal: () => void;
 };
 
 function MobileHeader({
-  activeKind,
   dateFilter,
   counts,
   user,
-  onSelectKind,
   onSelectDateFilter,
   onOpenAddModal,
 }: MobileHeaderProps): JSX.Element {
   return (
-    <header className="sticky top-0 z-20 flex flex-col gap-3 border-b border-line bg-canvas/85 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-xl sm:px-6 lg:hidden">
+    <header className="sticky top-0 z-20 flex flex-col gap-2.5 border-b border-line bg-canvas/85 px-4 pb-2.5 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-xl sm:px-6 lg:hidden">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
+        <Link href="/overview" className="flex items-center gap-2.5">
           <Logo className="size-8" />
           <span className="text-[15px] font-semibold tracking-tight text-ink">Taskly</span>
-        </div>
+        </Link>
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -325,28 +321,19 @@ function MobileHeader({
       </div>
 
       <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-        {taskKindSchema.options.map((kind) => {
-          const isSelected = activeKind === kind && dateFilter === "all";
-          const label = kind === DEFAULT_KIND ? "Tugas" : "Aktivitas";
-          const count = kind === DEFAULT_KIND ? counts.tugas : counts.aktivitas;
-          return (
-            <button
-              key={kind}
-              type="button"
-              onClick={() => onSelectKind(kind)}
-              className={`flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors ${
-                isSelected ? "bg-surface-muted text-ink" : "text-ink-muted hover:text-ink"
-              }`}
-            >
-              {label}
-              <span className="text-[11px] tabular-nums text-ink-subtle">{count}</span>
-            </button>
-          );
-        })}
+        <button
+          type="button"
+          onClick={() => onSelectDateFilter("all")}
+          className={`flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors ${
+            dateFilter === "all" ? "bg-surface-muted text-ink" : "text-ink-muted hover:text-ink"
+          }`}
+        >
+          Semua
+        </button>
         <button
           type="button"
           onClick={() => onSelectDateFilter(dateFilter === "today" ? "all" : "today")}
-          className={`flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors ${
+          className={`flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors ${
             dateFilter === "today" ? "bg-surface-muted text-ink" : "text-ink-muted hover:text-ink"
           }`}
         >
@@ -356,7 +343,7 @@ function MobileHeader({
         <button
           type="button"
           onClick={() => onSelectDateFilter(dateFilter === "upcoming" ? "all" : "upcoming")}
-          className={`flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors ${
+          className={`flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors ${
             dateFilter === "upcoming" ? "bg-surface-muted text-ink" : "text-ink-muted hover:text-ink"
           }`}
         >
@@ -365,12 +352,6 @@ function MobileHeader({
             <span className="text-[11px] tabular-nums text-ink-subtle">{counts.upcoming}</span>
           ) : null}
         </button>
-        <Link
-          href="/finance"
-          className="flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-ink-muted transition-colors hover:text-ink"
-        >
-          Keuangan
-        </Link>
       </div>
     </header>
   );

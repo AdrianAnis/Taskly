@@ -11,9 +11,11 @@ type TaskListProps = {
 export function TaskList({ tasks, emptyMessage }: TaskListProps): JSX.Element {
   if (tasks.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center gap-3 py-14 text-center text-sm text-ink-subtle">
-        <CheckSquareIcon className="size-7 text-ink-subtle/60" />
-        <p>{emptyMessage}</p>
+      <div className="flex min-h-[50dvh] flex-1 flex-col items-center justify-center gap-4 px-6 py-16 text-center">
+        <div className="flex size-16 items-center justify-center rounded-2xl border border-line bg-surface text-ink-subtle shadow-card">
+          <CheckSquareIcon className="size-8" strokeWidth={1.6} />
+        </div>
+        <p className="text-base font-medium text-ink-muted">{emptyMessage}</p>
       </div>
     );
   }
