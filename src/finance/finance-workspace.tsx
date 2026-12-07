@@ -143,7 +143,7 @@ export function FinanceWorkspace({
                   <ChevronRightIcon className="size-4" />
                 </button>
               </div>
-              <Button onClick={() => setIsModalOpen(true)} className="shrink-0 whitespace-nowrap px-3 sm:px-4">
+              <Button onClick={() => setIsModalOpen(true)} className="shrink-0 whitespace-nowrap px-3 sm:px-4 lg:hidden">
                 <PlusIcon className="size-4" />
                 <span className="sm:hidden">Catat</span>
                 <span className="hidden sm:inline">Catat Transaksi</span>
