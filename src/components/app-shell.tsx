@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type JSX, type ReactNode } from "react";
+import type { JSX, ReactNode } from "react";
 import {
   CalendarIcon,
   CheckSquareIcon,
@@ -13,6 +13,7 @@ import {
 import { Logo } from "@/components/logo";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { ProfileModal } from "@/components/profile-modal";
+import { useSidebarCollapsed } from "@/components/use-sidebar-collapsed";
 import type { UserProfile } from "@/tasks/dashboard-sidebar";
 
 export type AppRouteKey = "overview" | "tugas" | "aktivitas" | "calendar" | "finance";
@@ -55,7 +56,7 @@ export function AppShell({
   mobileAction,
   children,
 }: AppShellProps): JSX.Element {
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const { isCollapsed, toggle } = useSidebarCollapsed();
 
   return (
     <div className="flex min-h-dvh w-full flex-col lg:flex-row">
@@ -72,7 +73,7 @@ export function AppShell({
           </Link>
           <button
             type="button"
-            onClick={() => setIsCollapsed((current) => !current)}
+            onClick={toggle}
             aria-label={isCollapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
             className="flex size-8 items-center justify-center rounded-lg text-ink-subtle transition-colors hover:bg-surface-muted hover:text-ink outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
           >

@@ -7,6 +7,7 @@ import { Logo } from "@/components/logo";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { ProfileModal } from "@/components/profile-modal";
 import { PwaInstallPrompt } from "@/components/pwa-install-prompt";
+import { useSidebarCollapsed } from "@/components/use-sidebar-collapsed";
 import { ClearCompletedButton } from "@/tasks/clear-completed-button";
 import {
   DashboardSidebar,
@@ -78,7 +79,7 @@ export function DashboardWorkspace({
   completedTasks,
   user,
 }: DashboardWorkspaceProps): JSX.Element {
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const { isCollapsed: isSidebarCollapsed, toggle: toggleSidebar } = useSidebarCollapsed();
   const [activeKind, setActiveKind] = useState<TaskKind>(initialKind);
   const [dateFilter, setDateFilter] = useState<DateFilter>("all");
   const [urgencyFilter, setUrgencyFilter] = useState<Urgency | null>(null);
@@ -158,7 +159,7 @@ export function DashboardWorkspace({
     <div className="flex min-h-dvh w-full flex-col lg:flex-row">
       <DashboardSidebar
         isCollapsed={isSidebarCollapsed}
-        onToggleCollapse={() => setIsSidebarCollapsed((current) => !current)}
+        onToggleCollapse={toggleSidebar}
         activeKind={activeKind}
         dateFilter={dateFilter}
         urgencyFilter={urgencyFilter}
