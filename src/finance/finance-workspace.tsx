@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition, type JSX } from "react";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/button";
-import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, TrashIcon } from "@/components/icons";
-import { deleteTransaction } from "@/finance/actions";
+import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, PlusIcon, TrashIcon } from "@/components/icons";
+import { deleteTransaction, deleteTransactions } from "@/finance/actions";
 import { CategoryChart } from "@/finance/category-chart";
 import { RecurringBillsPanel } from "@/finance/recurring-bills-panel";
 import {
@@ -35,6 +35,8 @@ type FinanceWorkspaceProps = {
 };
 
 type TypeFilter = "all" | FinanceType;
+type BulkDeleteMode = "idle" | "menu" | "select" | "confirm";
+type PendingBulkDelete = { label: string; ids: string[] };
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -49,9 +51,15 @@ export function FinanceWorkspace({
   bills,
   user,
 }: FinanceWorkspaceProps): JSX.Element {
+  const router = useRouter();
   const [monthKey, setMonthKey] = useState(initialMonthKey);
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [deleteMode, setDeleteMode] = useState<BulkDeleteMode>("idle");
+  const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [pendingBulk, setPendingBulk] = useState<PendingBulkDelete | null>(null);
+  const [bulkError, setBulkError] = useState<string | null>(null);
+  const [isBulkPending, startBulkTransition] = useTransition();
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent): void {
@@ -90,6 +98,58 @@ export function FinanceWorkspace({
     if (typeFilter === "all") return monthlyTransactions;
     return monthlyTransactions.filter((tx) => tx.type === typeFilter);
   }, [monthlyTransactions, typeFilter]);
+
+  const expenseIds = useMemo(
+    () => monthlyTransactions.filter((tx) => tx.type === "expense").map((tx) => tx.id),
+    [monthlyTransactions],
+  );
+  const incomeIds = useMemo(
+    () => monthlyTransactions.filter((tx) => tx.type === "income").map((tx) => tx.id),
+    [monthlyTransactions],
+  );
+  const allMonthIds = useMemo(() => monthlyTransactions.map((tx) => tx.id), [monthlyTransactions]);
+
+  function resetBulkDelete(): void {
+    setDeleteMode("idle");
+    setSelectedIds(new Set());
+    setPendingBulk(null);
+    setBulkError(null);
+  }
+
+  function toggleSelectId(id: string): void {
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function toggleSelectAllVisible(): void {
+    const visibleIds = visibleTransactions.map((tx) => tx.id);
+    const isAllSelected = visibleIds.length > 0 && visibleIds.every((id) => selectedIds.has(id));
+    setSelectedIds(isAllSelected ? new Set() : new Set(visibleIds));
+  }
+
+  function requestBulkConfirm(label: string, ids: string[]): void {
+    if (ids.length === 0) return;
+    setBulkError(null);
+    setPendingBulk({ label, ids });
+    setDeleteMode("confirm");
+  }
+
+  function executeBulkDelete(): void {
+    if (pendingBulk === null) return;
+    startBulkTransition(async () => {
+      const result = await deleteTransactions(pendingBulk.ids);
+      if (!result.ok) {
+        setBulkError(result.error);
+        return;
+      }
+      resetBulkDelete();
+      router.refresh();
+    });
+  }
 
   return (
     <>
@@ -184,11 +244,27 @@ export function FinanceWorkspace({
 
           <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5">
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm font-semibold text-ink">Riwayat Transaksi</h2>
-                <span className="rounded-full bg-surface-muted px-2 py-0.5 text-xs tabular-nums text-ink-subtle">
-                  {visibleTransactions.length}
-                </span>
+              <div className="flex items-center justify-between gap-2 sm:justify-start">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-sm font-semibold text-ink">Riwayat Transaksi</h2>
+                  <span className="rounded-full bg-surface-muted px-2 py-0.5 text-xs tabular-nums text-ink-subtle">
+                    {visibleTransactions.length}
+                  </span>
+                </div>
+                {monthlyTransactions.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => (deleteMode === "idle" ? setDeleteMode("menu") : resetBulkDelete())}
+                    className={`inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors ${
+                      deleteMode === "idle"
+                        ? "text-ink-muted hover:bg-surface-muted hover:text-danger"
+                        : "bg-danger-soft text-danger"
+                    }`}
+                  >
+                    <TrashIcon className="size-3.5" />
+                    {deleteMode === "idle" ? "Hapus" : "Tutup"}
+                  </button>
+                ) : null}
               </div>
               <div className="grid w-full grid-cols-3 gap-1 rounded-xl border border-line bg-surface-muted p-1 sm:flex sm:w-auto sm:items-center">
                 {(
@@ -212,6 +288,102 @@ export function FinanceWorkspace({
               </div>
             </div>
 
+            {deleteMode === "menu" ? (
+              <div className="animate-enter flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface-muted/50 p-3">
+                <span className="w-full text-xs font-medium text-ink-muted sm:w-auto">Pilih yang mau dihapus:</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedIds(new Set());
+                    setDeleteMode("select");
+                  }}
+                  className="min-h-8 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:border-line-strong"
+                >
+                  Pilih manual
+                </button>
+                {expenseIds.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => requestBulkConfirm(`semua pengeluaran (${expenseIds.length})`, expenseIds)}
+                    className="min-h-8 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:border-danger/50 hover:text-danger"
+                  >
+                    Pengeluaran ({expenseIds.length})
+                  </button>
+                ) : null}
+                {incomeIds.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => requestBulkConfirm(`semua pemasukan (${incomeIds.length})`, incomeIds)}
+                    className="min-h-8 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:border-danger/50 hover:text-danger"
+                  >
+                    Pemasukan ({incomeIds.length})
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => requestBulkConfirm(`semua transaksi bulan ini (${allMonthIds.length})`, allMonthIds)}
+                  className="min-h-8 rounded-lg bg-danger-soft px-3 text-xs font-medium text-danger transition-colors hover:bg-danger hover:text-on-accent"
+                >
+                  Semua bulan ini ({allMonthIds.length})
+                </button>
+              </div>
+            ) : null}
+
+            {deleteMode === "select" ? (
+              <div className="animate-enter flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface-muted/50 p-3">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={toggleSelectAllVisible}
+                    className="min-h-8 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:border-line-strong"
+                  >
+                    {visibleTransactions.length > 0 && visibleTransactions.every((tx) => selectedIds.has(tx.id))
+                      ? "Batal pilih semua"
+                      : "Pilih semua"}
+                  </button>
+                  <span className="text-xs text-ink-muted tabular-nums">{selectedIds.size} dipilih</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button variant="ghost" onClick={resetBulkDelete} className="min-h-8 px-3 text-xs">
+                    Batal
+                  </Button>
+                  <Button
+                    variant="danger"
+                    disabled={selectedIds.size === 0}
+                    onClick={() => requestBulkConfirm(`${selectedIds.size} transaksi terpilih`, [...selectedIds])}
+                    className="min-h-8 px-3 text-xs"
+                  >
+                    Hapus terpilih ({selectedIds.size})
+                  </Button>
+                </div>
+              </div>
+            ) : null}
+
+            {deleteMode === "confirm" && pendingBulk !== null ? (
+              <div
+                role="group"
+                aria-label="Konfirmasi hapus transaksi"
+                className="animate-enter flex flex-col gap-2 rounded-xl border border-danger/30 bg-danger-soft/40 p-3 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <p className="text-xs font-medium text-ink">
+                  Yakin hapus {pendingBulk.label}? Tindakan ini tidak bisa dibatalkan.
+                </p>
+                <div className="flex shrink-0 items-center gap-2">
+                  <Button variant="ghost" onClick={resetBulkDelete} disabled={isBulkPending} className="min-h-8 px-3 text-xs">
+                    Batal
+                  </Button>
+                  <Button variant="danger" onClick={executeBulkDelete} isLoading={isBulkPending} className="min-h-8 px-3 text-xs">
+                    Ya, Hapus
+                  </Button>
+                </div>
+                {bulkError === null ? null : (
+                  <p role="alert" className="w-full text-xs text-danger">
+                    {bulkError}
+                  </p>
+                )}
+              </div>
+            ) : null}
+
             {visibleTransactions.length === 0 ? (
               <p className="py-10 text-center text-sm text-ink-subtle">
                 Belum ada transaksi di {formatMonthLabel(monthKey)}.
@@ -219,7 +391,13 @@ export function FinanceWorkspace({
             ) : (
               <ul className="flex flex-col divide-y divide-line">
                 {visibleTransactions.map((tx) => (
-                  <TransactionRow key={tx.id} transaction={tx} />
+                  <TransactionRow
+                    key={tx.id}
+                    transaction={tx}
+                    isSelecting={deleteMode === "select"}
+                    isSelected={selectedIds.has(tx.id)}
+                    onToggleSelect={() => toggleSelectId(tx.id)}
+                  />
                 ))}
               </ul>
             )}
@@ -249,7 +427,14 @@ function SummaryCard({ label, value, tone, sublabel, className = "" }: SummaryCa
   );
 }
 
-function TransactionRow({ transaction }: { transaction: FinanceTransaction }): JSX.Element {
+type TransactionRowProps = {
+  transaction: FinanceTransaction;
+  isSelecting: boolean;
+  isSelected: boolean;
+  onToggleSelect: () => void;
+};
+
+function TransactionRow({ transaction, isSelecting, isSelected, onToggleSelect }: TransactionRowProps): JSX.Element {
   const router = useRouter();
   const [isConfirming, setIsConfirming] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -266,9 +451,32 @@ function TransactionRow({ transaction }: { transaction: FinanceTransaction }): J
   }
 
   return (
-    <li className={`flex flex-wrap items-center justify-between gap-3 py-3 first:pt-1 last:pb-1 ${isPending ? "opacity-60" : ""}`}>
+    <li
+      onClick={isSelecting ? onToggleSelect : undefined}
+      className={`flex flex-wrap items-center justify-between gap-3 py-3 first:pt-1 last:pb-1 ${
+        isSelecting ? "cursor-pointer rounded-xl px-2 transition-colors hover:bg-surface-muted/50" : ""
+      } ${isPending ? "opacity-60" : ""}`}
+    >
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: meta.color }} />
+        {isSelecting ? (
+          <button
+            type="button"
+            role="checkbox"
+            aria-checked={isSelected}
+            aria-label={`Pilih ${transaction.title}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              onToggleSelect();
+            }}
+            className={`flex size-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
+              isSelected ? "border-accent bg-accent text-on-accent" : "border-line-strong bg-surface"
+            }`}
+          >
+            {isSelected ? <CheckIcon className="size-3.5" strokeWidth={2.5} /> : null}
+          </button>
+        ) : (
+          <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: meta.color }} />
+        )}
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium text-ink">{transaction.title}</p>
           <p className="text-xs text-ink-subtle">
@@ -287,7 +495,7 @@ function TransactionRow({ transaction }: { transaction: FinanceTransaction }): J
           {isIncome ? "+" : "-"}
           {formatRupiah(transaction.amount)}
         </span>
-        {isConfirming ? (
+        {isSelecting ? null : isConfirming ? (
           <div className="flex items-center gap-1">
             <Button variant="ghost" onClick={() => setIsConfirming(false)} disabled={isPending} className="min-h-8 px-2 text-xs">
               Batal

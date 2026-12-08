@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { ZodError } from "zod";
+import { z, type ZodError } from "zod";
 import { getSession } from "@/auth/session";
 import {
   financeIdSchema,
@@ -67,6 +67,20 @@ export async function deleteTransaction(id: string): Promise<ActionResult<null>>
     .select("id");
   if (error) return fail("Transaksi gagal dihapus. Coba lagi sebentar.");
   if (data.length === 0) return fail(NOT_FOUND);
+  revalidatePath("/finance");
+  return succeed(null);
+}
+
+export async function deleteTransactions(ids: string[]): Promise<ActionResult<null>> {
+  const parsedIds = z.array(financeIdSchema).min(1, { error: "Pilih minimal satu transaksi." }).safeParse(ids);
+  if (!parsedIds.success) return fail(firstIssueMessage(parsedIds.error));
+  const session = await getSession();
+  if (session === null) return fail(SESSION_EXPIRED);
+  const { error } = await session.supabase
+    .from("finance_transactions")
+    .delete()
+    .in("id", parsedIds.data);
+  if (error) return fail("Transaksi gagal dihapus. Coba lagi sebentar.");
   revalidatePath("/finance");
   return succeed(null);
 }
