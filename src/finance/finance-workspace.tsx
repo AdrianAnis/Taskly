@@ -4,9 +4,21 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition, type JSX } from "react";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/button";
-import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, PencilIcon, PlusIcon, TrashIcon } from "@/components/icons";
+import {
+  CheckIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  DownloadIcon,
+  PencilIcon,
+  PlusIcon,
+  SearchIcon,
+  TrashIcon,
+  XIcon,
+} from "@/components/icons";
+import { Select } from "@/components/select";
 import { deleteTransaction, deleteTransactions } from "@/finance/actions";
 import { CategoryChart } from "@/finance/category-chart";
+import { downloadTransactionsCsv } from "@/finance/export-csv";
 import { RecurringBillsPanel } from "@/finance/recurring-bills-panel";
 import {
   formatRupiah,
@@ -54,6 +66,8 @@ export function FinanceWorkspace({
   const router = useRouter();
   const [monthKey, setMonthKey] = useState(initialMonthKey);
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTransaction, setEditingTransaction] = useState<FinanceTransaction | null>(null);
   const [deleteMode, setDeleteMode] = useState<BulkDeleteMode>("idle");
@@ -96,10 +110,31 @@ export function FinanceWorkspace({
     [bills, paidBillIds],
   );
 
-  const visibleTransactions = useMemo(() => {
-    if (typeFilter === "all") return monthlyTransactions;
-    return monthlyTransactions.filter((tx) => tx.type === typeFilter);
+  const availableCategories = useMemo(() => {
+    const keys = new Set<string>();
+    for (const tx of monthlyTransactions) {
+      if (typeFilter !== "all" && tx.type !== typeFilter) continue;
+      keys.add(tx.category);
+    }
+    return [...keys]
+      .map((key) => ({ key, label: getCategoryMeta(key).label }))
+      .sort((first, second) => first.label.localeCompare(second.label));
   }, [monthlyTransactions, typeFilter]);
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const visibleTransactions = useMemo(() => {
+    return monthlyTransactions.filter((tx) => {
+      if (typeFilter !== "all" && tx.type !== typeFilter) return false;
+      if (categoryFilter !== "all" && tx.category !== categoryFilter) return false;
+      if (normalizedQuery.length > 0) {
+        const titleMatch = tx.title.toLowerCase().includes(normalizedQuery);
+        const categoryMatch = getCategoryMeta(tx.category).label.toLowerCase().includes(normalizedQuery);
+        if (!titleMatch && !categoryMatch) return false;
+      }
+      return true;
+    });
+  }, [monthlyTransactions, typeFilter, categoryFilter, normalizedQuery]);
 
   const expenseIds = useMemo(
     () => monthlyTransactions.filter((tx) => tx.type === "expense").map((tx) => tx.id),
@@ -263,18 +298,29 @@ export function FinanceWorkspace({
                   </span>
                 </div>
                 {monthlyTransactions.length > 0 ? (
-                  <button
-                    type="button"
-                    onClick={() => (deleteMode === "idle" ? setDeleteMode("menu") : resetBulkDelete())}
-                    className={`inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors ${
-                      deleteMode === "idle"
-                        ? "text-ink-muted hover:bg-surface-muted hover:text-danger"
-                        : "bg-danger-soft text-danger"
-                    }`}
-                  >
-                    <TrashIcon className="size-3.5" />
-                    {deleteMode === "idle" ? "Hapus" : "Tutup"}
-                  </button>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      disabled={visibleTransactions.length === 0}
+                      onClick={() => downloadTransactionsCsv(visibleTransactions, monthKey)}
+                      className="inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <DownloadIcon className="size-3.5" />
+                      CSV
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => (deleteMode === "idle" ? setDeleteMode("menu") : resetBulkDelete())}
+                      className={`inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors ${
+                        deleteMode === "idle"
+                          ? "text-ink-muted hover:bg-surface-muted hover:text-danger"
+                          : "bg-danger-soft text-danger"
+                      }`}
+                    >
+                      <TrashIcon className="size-3.5" />
+                      {deleteMode === "idle" ? "Hapus" : "Tutup"}
+                    </button>
+                  </div>
                 ) : null}
               </div>
               <div className="grid w-full grid-cols-3 gap-1 rounded-xl border border-line bg-surface-muted p-1 sm:flex sm:w-auto sm:items-center">
@@ -288,7 +334,10 @@ export function FinanceWorkspace({
                   <button
                     key={tab.key}
                     type="button"
-                    onClick={() => setTypeFilter(tab.key)}
+                    onClick={() => {
+                      setTypeFilter(tab.key);
+                      setCategoryFilter("all");
+                    }}
                     className={`min-h-8 rounded-lg px-2 text-xs font-medium transition-colors sm:px-3 ${
                       typeFilter === tab.key ? "bg-surface text-ink shadow-card" : "text-ink-muted hover:text-ink"
                     }`}
@@ -298,6 +347,54 @@ export function FinanceWorkspace({
                 ))}
               </div>
             </div>
+
+            {monthlyTransactions.length > 0 ? (
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div className="relative flex min-w-0 flex-1 items-center">
+                  <SearchIcon className="pointer-events-none absolute left-3 size-4 text-ink-subtle" />
+                  <label htmlFor="finance-search" className="sr-only">
+                    Cari transaksi
+                  </label>
+                  <input
+                    id="finance-search"
+                    type="search"
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                    placeholder="Cari transaksi..."
+                    className="h-10 w-full rounded-xl border border-line bg-surface-muted pl-9 pr-9 text-xs text-ink placeholder:text-ink-subtle outline-none transition-colors focus:border-line-strong focus:ring-[3px] focus:ring-ring"
+                  />
+                  {searchQuery.length > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      aria-label="Hapus pencarian"
+                      className="absolute right-2 flex size-6 items-center justify-center rounded-md text-ink-subtle hover:bg-surface hover:text-ink"
+                    >
+                      <XIcon className="size-3.5" />
+                    </button>
+                  ) : null}
+                </div>
+                <div className="flex items-center gap-2">
+                  <label htmlFor="finance-category-filter" className="sr-only">
+                    Filter kategori
+                  </label>
+                  <Select
+                    id="finance-category-filter"
+                    value={categoryFilter}
+                    onChange={(event) => setCategoryFilter(event.target.value)}
+                    wrapperClassName="w-full sm:w-52"
+                    className="h-10 text-xs font-medium"
+                  >
+                    <option value="all">Semua Kategori</option>
+                    {availableCategories.map((category) => (
+                      <option key={category.key} value={category.key}>
+                        {category.label}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              </div>
+            ) : null}
 
             {deleteMode === "menu" ? (
               <div className="animate-enter flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface-muted/50 p-3">
@@ -397,7 +494,9 @@ export function FinanceWorkspace({
 
             {visibleTransactions.length === 0 ? (
               <p className="py-10 text-center text-sm text-ink-subtle">
-                Belum ada transaksi di {formatMonthLabel(monthKey)}.
+                {monthlyTransactions.length > 0
+                  ? "Tidak ada transaksi yang cocok dengan filter."
+                  : `Belum ada transaksi di ${formatMonthLabel(monthKey)}.`}
               </p>
             ) : (
               <ul className="flex flex-col divide-y divide-line">
