@@ -8,6 +8,7 @@ type AmountInputProps = {
   name: string;
   label: string;
   placeholder?: string;
+  defaultValue?: number | string;
   disabled?: boolean;
 };
 
@@ -22,6 +23,7 @@ export function AmountInput({
   name,
   label,
   placeholder = "50.000",
+  defaultValue,
   disabled,
 }: AmountInputProps): JSX.Element {
   function handleChange(event: ChangeEvent<HTMLInputElement>): void {
@@ -32,6 +34,9 @@ export function AmountInput({
     }
   }
 
+  const initialValue =
+    defaultValue === undefined ? undefined : formatThousandDots(String(defaultValue));
+
   return (
     <TextField
       id={id}
@@ -41,6 +46,7 @@ export function AmountInput({
       autoComplete="off"
       label={label}
       placeholder={placeholder}
+      defaultValue={initialValue}
       required
       disabled={disabled}
       onChange={handleChange}

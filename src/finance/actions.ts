@@ -55,6 +55,30 @@ export async function createTransaction(formData: FormData): Promise<ActionResul
   return succeed(null);
 }
 
+export async function updateTransaction(id: string, formData: FormData): Promise<ActionResult<null>> {
+  const parsedId = financeIdSchema.safeParse(id);
+  if (!parsedId.success) return fail(firstIssueMessage(parsedId.error));
+  const input = transactionInputSchema.safeParse({
+    type: readField(formData, "type"),
+    title: readField(formData, "title"),
+    amount: readField(formData, "amount"),
+    category: readField(formData, "category"),
+    occurred_on: readField(formData, "occurred_on"),
+  });
+  if (!input.success) return fail(firstIssueMessage(input.error));
+  const session = await getSession();
+  if (session === null) return fail(SESSION_EXPIRED);
+  const { data, error } = await session.supabase
+    .from("finance_transactions")
+    .update(input.data)
+    .eq("id", parsedId.data)
+    .select("id");
+  if (error) return fail(SAVE_FAILED);
+  if (data.length === 0) return fail(NOT_FOUND);
+  revalidatePath("/finance");
+  return succeed(null);
+}
+
 export async function deleteTransaction(id: string): Promise<ActionResult<null>> {
   const parsedId = financeIdSchema.safeParse(id);
   if (!parsedId.success) return fail(firstIssueMessage(parsedId.error));
@@ -99,6 +123,29 @@ export async function createRecurringBill(formData: FormData): Promise<ActionRes
     .from("recurring_bills")
     .insert({ ...input.data, user_id: session.user.id });
   if (error) return fail(SAVE_FAILED);
+  revalidatePath("/finance");
+  return succeed(null);
+}
+
+export async function updateRecurringBill(id: string, formData: FormData): Promise<ActionResult<null>> {
+  const parsedId = financeIdSchema.safeParse(id);
+  if (!parsedId.success) return fail(firstIssueMessage(parsedId.error));
+  const input = recurringBillInputSchema.safeParse({
+    title: readField(formData, "title"),
+    amount: readField(formData, "amount"),
+    category: readField(formData, "category"),
+    due_day: readField(formData, "due_day"),
+  });
+  if (!input.success) return fail(firstIssueMessage(input.error));
+  const session = await getSession();
+  if (session === null) return fail(SESSION_EXPIRED);
+  const { data, error } = await session.supabase
+    .from("recurring_bills")
+    .update(input.data)
+    .eq("id", parsedId.data)
+    .select("id");
+  if (error) return fail(SAVE_FAILED);
+  if (data.length === 0) return fail(NOT_FOUND);
   revalidatePath("/finance");
   return succeed(null);
 }

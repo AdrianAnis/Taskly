@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent, type JSX } from "react";
 import { Button } from "@/components/button";
-import { CheckIcon, PlusIcon, RepeatIcon, TrashIcon } from "@/components/icons";
+import { CheckIcon, PencilIcon, PlusIcon, RepeatIcon, TrashIcon } from "@/components/icons";
 import { TextField } from "@/components/input";
 import { Select } from "@/components/select";
 import {
@@ -11,6 +11,7 @@ import {
   deleteRecurringBill,
   payRecurringBill,
   unpayRecurringBill,
+  updateRecurringBill,
 } from "@/finance/actions";
 import { AmountInput } from "@/finance/amount-input";
 import {
@@ -154,7 +155,7 @@ type BillRowProps = {
 
 function BillRow({ bill, isPaid, monthKey }: BillRowProps): JSX.Element {
   const router = useRouter();
-  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
+  const [mode, setMode] = useState<"view" | "edit" | "confirm-delete">("view");
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const meta = getCategoryMeta(bill.category);
@@ -167,12 +168,108 @@ function BillRow({ bill, isPaid, monthKey }: BillRowProps): JSX.Element {
     });
   }
 
+  function handleUpdate(event: FormEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(async () => {
+      const result = await updateRecurringBill(bill.id, formData);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      setError(null);
+      setMode("view");
+      router.refresh();
+    });
+  }
+
   function handleDelete(): void {
     startTransition(async () => {
       const result = await deleteRecurringBill(bill.id);
       setError(result.ok ? null : result.error);
       if (result.ok) router.refresh();
     });
+  }
+
+  if (mode === "edit") {
+    return (
+      <li className="py-3 first:pt-1 last:pb-1">
+        <form
+          onSubmit={handleUpdate}
+          className="animate-enter flex flex-col gap-3 rounded-xl border border-line bg-surface-muted/50 p-3.5"
+          noValidate
+        >
+          <TextField
+            id={`edit-bill-title-${bill.id}`}
+            name="title"
+            label="Nama tagihan / langganan"
+            defaultValue={bill.title}
+            maxLength={FINANCE_TITLE_MAX_LENGTH}
+            required
+            disabled={isPending}
+          />
+          <div className="grid gap-3 sm:grid-cols-3">
+            <AmountInput
+              id={`edit-bill-amount-${bill.id}`}
+              name="amount"
+              label="Nominal (Rp)"
+              defaultValue={bill.amount}
+              disabled={isPending}
+            />
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor={`edit-bill-category-${bill.id}`} className="text-xs font-medium tracking-wide text-ink-subtle">
+                Kategori
+              </label>
+              <Select
+                id={`edit-bill-category-${bill.id}`}
+                name="category"
+                defaultValue={bill.category}
+                disabled={isPending}
+                className="h-11"
+              >
+                {EXPENSE_CATEGORIES.map((category) => (
+                  <option key={category.key} value={category.key}>
+                    {category.label}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <TextField
+              id={`edit-bill-due-day-${bill.id}`}
+              name="due_day"
+              type="number"
+              min={1}
+              max={31}
+              defaultValue={String(bill.due_day)}
+              label="Jatuh tempo (tgl)"
+              required
+              disabled={isPending}
+            />
+          </div>
+          {error === null ? null : (
+            <p role="alert" className="text-xs text-danger">
+              {error}
+            </p>
+          )}
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setError(null);
+                setMode("view");
+              }}
+              disabled={isPending}
+              className="min-h-9 px-3 text-xs"
+            >
+              Batal
+            </Button>
+            <Button type="submit" isLoading={isPending} className="min-h-9 px-4 text-xs">
+              Simpan
+            </Button>
+          </div>
+        </form>
+      </li>
+    );
   }
 
   return (
@@ -194,11 +291,11 @@ function BillRow({ bill, isPaid, monthKey }: BillRowProps): JSX.Element {
         )}
       </div>
 
-      <div className="flex shrink-0 items-center gap-2">
-        <span className="text-sm font-semibold tabular-nums text-ink">{formatRupiah(bill.amount)}</span>
-        {isConfirmingDelete ? (
+      <div className="flex shrink-0 items-center gap-1.5">
+        <span className="mr-0.5 text-sm font-semibold tabular-nums text-ink">{formatRupiah(bill.amount)}</span>
+        {mode === "confirm-delete" ? (
           <div className="flex items-center gap-1">
-            <Button variant="ghost" onClick={() => setIsConfirmingDelete(false)} disabled={isPending} className="min-h-8 px-2 text-xs">
+            <Button variant="ghost" onClick={() => setMode("view")} disabled={isPending} className="min-h-8 px-2 text-xs">
               Batal
             </Button>
             <Button variant="danger" onClick={handleDelete} isLoading={isPending} className="min-h-8 px-2.5 text-xs">
@@ -223,8 +320,18 @@ function BillRow({ bill, isPaid, monthKey }: BillRowProps): JSX.Element {
             <Button
               variant="ghost"
               size="icon"
+              aria-label={`Ubah rutin: ${bill.title}`}
+              onClick={() => setMode("edit")}
+              disabled={isPending}
+              className="min-h-8 min-w-8"
+            >
+              <PencilIcon className="size-3.5" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
               aria-label={`Hapus rutin: ${bill.title}`}
-              onClick={() => setIsConfirmingDelete(true)}
+              onClick={() => setMode("confirm-delete")}
               disabled={isPending}
               className="min-h-8 min-w-8 hover:text-danger"
             >

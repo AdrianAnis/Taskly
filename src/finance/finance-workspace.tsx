@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition, type JSX } from "react";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/button";
-import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, PlusIcon, TrashIcon } from "@/components/icons";
+import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, PencilIcon, PlusIcon, TrashIcon } from "@/components/icons";
 import { deleteTransaction, deleteTransactions } from "@/finance/actions";
 import { CategoryChart } from "@/finance/category-chart";
 import { RecurringBillsPanel } from "@/finance/recurring-bills-panel";
@@ -55,6 +55,7 @@ export function FinanceWorkspace({
   const [monthKey, setMonthKey] = useState(initialMonthKey);
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingTransaction, setEditingTransaction] = useState<FinanceTransaction | null>(null);
   const [deleteMode, setDeleteMode] = useState<BulkDeleteMode>("idle");
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [pendingBulk, setPendingBulk] = useState<PendingBulkDelete | null>(null);
@@ -67,6 +68,7 @@ export function FinanceWorkspace({
       if (isTypingTarget(event.target)) return;
       if (event.key === "n" || event.key === "N") {
         event.preventDefault();
+        setEditingTransaction(null);
         setIsModalOpen(true);
       }
     }
@@ -159,7 +161,10 @@ export function FinanceWorkspace({
         sidebarAction={(isCollapsed) => (
           <button
             type="button"
-            onClick={() => setIsModalOpen(true)}
+            onClick={() => {
+              setEditingTransaction(null);
+              setIsModalOpen(true);
+            }}
             title={isCollapsed ? "Catat Transaksi (N)" : undefined}
             className={`flex min-h-11 w-full items-center rounded-xl bg-accent text-sm font-medium text-on-accent transition-all hover:bg-accent-hover active:scale-[0.98] ${
               isCollapsed ? "justify-center px-0" : "justify-between px-3.5"
@@ -203,7 +208,13 @@ export function FinanceWorkspace({
                   <ChevronRightIcon className="size-4" />
                 </button>
               </div>
-              <Button onClick={() => setIsModalOpen(true)} className="shrink-0 whitespace-nowrap px-3 sm:px-4 lg:hidden">
+              <Button
+                onClick={() => {
+                  setEditingTransaction(null);
+                  setIsModalOpen(true);
+                }}
+                className="shrink-0 whitespace-nowrap px-3 sm:px-4 lg:hidden"
+              >
                 <PlusIcon className="size-4" />
                 <span className="sm:hidden">Catat</span>
                 <span className="hidden sm:inline">Catat Transaksi</span>
@@ -397,6 +408,10 @@ export function FinanceWorkspace({
                     isSelecting={deleteMode === "select"}
                     isSelected={selectedIds.has(tx.id)}
                     onToggleSelect={() => toggleSelectId(tx.id)}
+                    onEdit={() => {
+                      setEditingTransaction(tx);
+                      setIsModalOpen(true);
+                    }}
                   />
                 ))}
               </ul>
@@ -404,7 +419,15 @@ export function FinanceWorkspace({
           </section>
       </AppShell>
 
-      <TransactionModal isOpen={isModalOpen} defaultDate={todayDateKey} onClose={() => setIsModalOpen(false)} />
+      <TransactionModal
+        isOpen={isModalOpen}
+        defaultDate={todayDateKey}
+        transaction={editingTransaction}
+        onClose={() => {
+          setIsModalOpen(false);
+          setEditingTransaction(null);
+        }}
+      />
     </>
   );
 }
@@ -432,9 +455,16 @@ type TransactionRowProps = {
   isSelecting: boolean;
   isSelected: boolean;
   onToggleSelect: () => void;
+  onEdit: () => void;
 };
 
-function TransactionRow({ transaction, isSelecting, isSelected, onToggleSelect }: TransactionRowProps): JSX.Element {
+function TransactionRow({
+  transaction,
+  isSelecting,
+  isSelected,
+  onToggleSelect,
+  onEdit,
+}: TransactionRowProps): JSX.Element {
   const router = useRouter();
   const [isConfirming, setIsConfirming] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -505,16 +535,28 @@ function TransactionRow({ transaction, isSelecting, isSelected, onToggleSelect }
             </Button>
           </div>
         ) : (
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={`Hapus transaksi: ${transaction.title}`}
-            onClick={() => setIsConfirming(true)}
-            disabled={isPending}
-            className="min-h-8 min-w-8 hover:text-danger"
-          >
-            <TrashIcon className="size-3.5" />
-          </Button>
+          <div className="flex items-center">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={`Ubah transaksi: ${transaction.title}`}
+              onClick={onEdit}
+              disabled={isPending}
+              className="min-h-8 min-w-8"
+            >
+              <PencilIcon className="size-3.5" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={`Hapus transaksi: ${transaction.title}`}
+              onClick={() => setIsConfirming(true)}
+              disabled={isPending}
+              className="min-h-8 min-w-8 hover:text-danger"
+            >
+              <TrashIcon className="size-3.5" />
+            </Button>
+          </div>
         )}
       </div>
     </li>
